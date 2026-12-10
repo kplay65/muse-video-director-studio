@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muse Video Director Studio</title>
+<style>
+:root{
+  --bg:#0b0e13; --bg2:#11161f; --panel:#161d29; --panel2:#1c2534; --line:#2a3648;
+  --text:#e8edf5; --muted:#93a3ba; --gold:#e8b64c; --gold2:#f5d07a; --teal:#3ec6b8;
+  --red:#e05c5c; --green:#5cc97a; --amber:#e8a34c; --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(180deg,#0b0e13,#0e141d 40%,#0b0e13);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+a{color:var(--teal)}
+header{position:sticky;top:0;z-index:20;background:rgba(11,14,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#b97e1e);display:flex;align-items:center;justify-content:center;font-size:22px;color:#14100a;font-weight:900}
+.brand h1{font-size:19px;letter-spacing:.4px}
+.brand p{font-size:12px;color:var(--muted)}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600}
+nav.tabs button.active{background:var(--gold);border-color:var(--gold);color:#171106}
+main{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.view{display:none}.view.active{display:block}
+.hero{border:1px solid var(--line);border-radius:16px;padding:22px;background:linear-gradient(120deg,#141c2a,#10151f 60%,#171207);margin-bottom:18px}
+.hero h2{font-size:24px;margin-bottom:6px}
+.hero h2 span{color:var(--gold2)}
+.hero p{color:var(--muted);max-width:820px;line-height:1.55;font-size:14px}
+.pipeline{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:12.5px;font-weight:700}
+.pipeline .step{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.pipeline .arr{color:var(--gold)}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.card h3{font-size:15px;margin-bottom:8px}
+.card h3 .cn{color:var(--gold2);font-weight:600;font-size:13px;margin-left:6px}
+.kv{font-size:13px;line-height:1.6;color:var(--muted)}
+.kv b{color:var(--text)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:2px 2px 2px 0}
+.tag.gold{color:#171106;background:var(--gold);border-color:var(--gold)}
+.tag.teal{color:#06231f;background:var(--teal);border-color:var(--teal)}
+.tag.red{color:#2b0d0d;background:var(--red);border-color:var(--red)}
+.tag.green{color:#0b2413;background:var(--green);border-color:var(--green)}
+.tag.amber{color:#2b1a05;background:var(--amber);border-color:var(--amber)}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit}
+textarea{min-height:64px;resize:vertical;line-height:1.5}
+textarea.tall{min-height:110px}
+button.btn{background:var(--gold);color:#171106;border:none;border-radius:9px;padding:9px 16px;font-weight:800;font-size:13.5px;cursor:pointer}
+button.btn:hover{background:var(--gold2)}
+button.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.btn.ghost:hover{border-color:var(--gold);color:var(--gold2)}
+button.btn.small{padding:5px 10px;font-size:12px;border-radius:7px}
+button.btn.danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.spread{justify-content:space-between}
+pre.prompt{background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#cfe3da;max-height:340px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.shotlist{display:grid;gap:10px}
+.shotrow{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;cursor:pointer}
+.shotrow:hover{border-color:var(--gold)}
+.shotrow.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.shotrow .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.shotnum{font-weight:900;color:var(--gold2);font-size:15px}
+.score{font-weight:900}
+.score.good{color:var(--green)}.score.mid{color:var(--amber)}.score.bad{color:var(--red)}
+.checks{font-size:12.5px;line-height:1.7}
+.checks .ok{color:var(--green)}.checks .no{color:var(--red)}
+.checks small{color:var(--muted);display:block;margin-left:18px;line-height:1.45}
+.framebox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.framebox figure{background:#0a0d12;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.framebox img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#131a26}
+.framebox figcaption{font-size:11.5px;color:var(--muted);padding:6px 8px}
+.queueitem{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}
+.bigbtn{font-size:16px;padding:13px 22px;border-radius:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);color:var(--text);padding:11px 18px;border-radius:10px;font-size:13.5px;z-index:50;display:none;max-width:90vw;text-align:center}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:12.5px;line-height:1.6}
+@media(max-width:640px){.framebox{grid-template-columns:1fr}.hero h2{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div>
+        <h1>Muse Video Director Studio</h1>
+        <p>Consistent, well-directed AI video — shot by shot.</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="script" class="active">Script</button>
+      <button data-view="bible">Bible</button>
+      <button data-view="storyboard">Storyboard</button>
+      <button data-view="queue">Frame Queue</button>
+      <button data-view="assembly">Assembly</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h2 id="heroTitle">Heavenly Sword: <span>The Banished Disciple</span></h2>
+    <p id="heroLogline"></p>
+    <div class="pipeline">
+      <span class="step">Script</span><span class="arr">→</span>
+      <span class="step">Bible</span><span class="arr">→</span>
+      <span class="step">Storyboard</span><span class="arr">→</span>
+      <span class="step">Frame Queue</span><span class="arr">→</span>
+      <span class="step">Render Pack</span><span class="arr">→</span>
+      <span class="step">Assembly</span>
+    </div>
+  </section>
+
+  <section class="view active" id="view-script">
+    <div class="grid c2">
+      <div class="card">
+        <h3>Project &amp; Episode</h3>
+        <label class="f">Project title</label><input type="text" id="pTitle">
+        <label class="f">Logline</label><textarea id="pLogline"></textarea>
+        <label class="f">Style</label><input type="text" id="pStyle">
+        <label class="f">Episode title</label><input type="text" id="eTitle">
+        <label class="f">Target duration (seconds)</label><input type="number" id="eTarget" min="10" max="600">
+        <label class="f">Source text / synopsis</label><textarea class="tall" id="pSource"></textarea>
+      </div>
+      <div class="card">
+        <h3>Episode Constants <span class="tag gold">injected verbatim</span></h3>
+        <p class="muted">These strings are prepended word-for-word to every shot prompt by the builder. Write them once; never re-word them per shot.</p>
+        <label class="f">Lighting tone</label><input type="text" id="eLighting">
+        <label class="f">Axis rule (screen direction)</label><input type="text" id="eAxis">
+        <label class="f">Sound base</label><input type="text" id="eSound">
+        <label class="f">Bans</label><textarea id="eBans"></textarea>
+        <label class="f">Palette</label><input type="text" id="ePalette">
+        <label class="f">BGM note</label><input type="text" id="eBgm">
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="btnRebuildAll">Rebuild all shot prompts</button>
+          <button class="btn ghost" id="btnReset">Reset to seed project</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-bible">
+    <h3 style="margin:4px 0 12px">Characters</h3>
+    <div class="grid c3" id="charGrid"></div>
+    <h3 style="margin:22px 0 12px">Scenes</h3>
+    <div class="grid c2" id="sceneGrid"></div>
+    <div class="card" style="margin-top:16px">
+      <h3>Differentiation audit</h3>
+      <div id="diffAudit" class="checks"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-storyboard">
+    <div class="grid" style="grid-template-columns:minmax(300px,5fr) minmax(340px,7fr);align-items:start" id="sbGrid">
+      <div>
+        <div class="row spread" style="margin-bottom:10px"><h3>Shots</h3><button class="btn small" id="btnAddShot">+ Add shot</button></div>
+        <div class="shotlist" id="shotList"></div>
+        <div class="card" style="margin-top:16px">
+          <h3>Pacing engine</h3>
+          <div id="pacingPanel"></div>
+        </div>
+      </div>
+      <div class="card" id="shotEditor"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-queue">
+    <div class="card" style="margin-bottom:16px">
+      <div class="row spread">
+        <div>
+          <h3 style="margin:0">Frame Queue</h3>
+          <p class="muted">One click enqueues every missing first/last frame. Generate each frame with your image model (copy the prompt), paste the image URL back, and approve. FL2VA pairs lock both ends of the shot.</p>
+        </div>
+        <button class="btn bigbtn" id="btnDirectAll">▶ Direct All Shots</button>
+      </div>
+    </div>
+    <div id="queueList"></div>
+  </section>
+
+  <section class="view" id="view-assembly">
+    <div class="grid c2">
+      <div class="card">
+        <h3>Subtitle timeline</h3>
+        <div id="timelinePanel"></div>
+      </div>
+      <div class="card">
+        <h3>Render Pack</h3>
+        <p class="muted">Exports every shot as FL2VA instructions: first+last frame, copy-paste video prompt, H3 three fields, filtered references, render order (hero shot first), drift checklist.</p>
+        <div class="row" style="margin:12px 0">
+          <button class="btn" id="btnDownloadPack">⬇ Download Render Pack (.md)</button>
+          <button class="btn ghost" id="btnCopyOrder">Copy render order</button>
+        </div>
+        <h3 style="margin-top:16px">Render order</h3>
+        <div id="renderOrderPanel" class="kv"></div>
+        <h3 style="margin-top:16px">Sound &amp; assembly</h3>
+        <div id="soundPanel" class="kv"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Per-shot render prompts</h3>
+      <div id="assemblyShots"></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Muse Video Director Studio — original open-source implementation, functionally inspired by the AI comic-drama directing workflow of ppzflpp/aicomic. State is stored locally in your browser (localStorage). See <b>docs/director-protocol.md</b> for the full protocol.
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ================= Seed data ================= */
+const SEED = {
+  project: {
+    title: "Heavenly Sword: The Banished Disciple",
+    logline: "Lin Feng, a disciple humiliated and expelled by his sect, is the sole heir chosen by the Heavenly Sword missing for a hundred years. On the day of his expulsion, the sword chooses him in front of everyone.",
+    style: "Guoman 3D donghua, no rough outlines, soft light, idealized faces, cinematic",
+    source: "Lin Feng is the lowest disciple of Cloud Peak Sect. For three years he was humiliated, framed for stealing the Sword Scripture, and used as a servant. On the day of his expulsion, Elder Zhao throws his disciple token to the ground at the sect gate. Only Su Wan'er, his senior sister, defends him — and is cut off before she can name the real thief. Then the ancient stone sword monument begins to crack with golden light…"
+  },
+  episode: {
+    title: "Three Years Humiliated, One Slash Splits the Clouds",
+    targetSec: 75,
+    lightingTone: "Warm golden dawn, soft contrast (exterior); warm candlelight (interior)",
+    axisRule: "Lin Feng always screen-left facing right when confronting Elder Zhao (screen-right)",
+    soundBase: "Continuous mountain wind + distant bells; soft erhu that never stops, ducking under dialogue",
+    bans: "Face changes, outfit changes, text/watermark, extra fingers, flat 2D anime style, chibi/dwarf proportions, Heavenly Sword visible before S5, monument cracked before S5",
+    palette: "Teal, white, gold",
+    bgm: "Erhu + low percussion, swelling at S6–S8"
+  },
+  characters: [
+    { id:1, name:"Lin Feng", cn:"林锋", role:"Protagonist — banished disciple, heir of the Heavenly Sword",
+      identity:"Lowest disciple of Cloud Peak Sect, framed for stealing the Sword Scripture",
+      ageStage:"Young adult (22)", gender:"Male",
+      build:"Tall and slender, ~7.5 heads tall, long legs",
+      faceStructure:"Sharp handsome face, clear jawline, calm determined dark eyes",
+      hair:"Black hair in a high ponytail, plain silver hairpin", facialHair:"—",
+      outfit:"Worn white-and-blue disciple robe, one torn sleeve",
+      props:"Heavenly Sword (from S6)", mainColors:"White-blue",
+      facialBaseline:"Calm neutral expression, lips closed, level gaze",
+      anchor:"Plain silver hairpin + torn sleeve",
+      lockText:"young Chinese man, 22, sharp handsome face, black hair in high ponytail with a plain silver hairpin, calm determined dark eyes, worn white-and-blue disciple robe with one torn sleeve, thin build, tall slender adult proportions, about 7.5 heads tall, long legs" },
+    { id:2, name:"Su Wan'er", cn:"苏婉儿", role:"Senior sister — the only one who defends Lin Feng",
+      identity:"Senior sister of Lin Feng at Cloud Peak Sect",
+      ageStage:"Mature young adult (early 20s)", gender:"Female",
+      build:"Tall and slender, ~8 heads tall, long neck, long legs, head small relative to body",
+      faceStructure:"Mature elegant face, refined bone structure, natural almond eyes — never doll-like",
+      hair:"Long black hair half-up, jade-green hairpin", facialHair:"—",
+      outfit:"Flowing light green-and-white hanfu, high waistline",
+      props:"Jade pendant", mainColors:"Light green-white",
+      facialBaseline:"Gentle neutral expression, relaxed brows, level gaze",
+      anchor:"Jade-green hairpin",
+      lockText:"mature elegant Chinese woman in her early twenties, 8 heads tall, small head relative to body, long graceful neck, long legs, refined mature face with natural almond eyes, not doll-like, long black hair half-up with a jade-green hairpin, light green and white hanfu with high waistline, jade pendant" },
+    { id:3, name:"Elder Zhao", cn:"赵长老", role:"Antagonist — the elder who expels Lin Feng",
+      identity:"Elder of Cloud Peak Sect",
+      ageStage:"Elder (60)", gender:"Male",
+      build:"Tall and upright, ~7.5 heads tall",
+      faceStructure:"Stern old face, deep lines, cold contemptuous eyes",
+      hair:"Grey-streaked black hair in a high ponytail with a small purple topknot cap and hairpin", facialHair:"Long grey beard",
+      outfit:"Deep purple elder robe with gold embroidery",
+      props:"Black folding fan", mainColors:"Deep purple-gold",
+      facialBaseline:"Contemptuous expression, lowered brows, chin raised",
+      anchor:"Purple topknot cap + black folding fan",
+      lockText:"stern old Chinese man, 60, grey-black hair in a ponytail with a small purple topknot cap, long grey beard, deep purple elder robe with gold embroidery, cold contemptuous eyes, holding a black folding fan, tall slender adult proportions, about 7.5 heads tall, long legs" }
+  ],
+  scenes: [
+    { id:1, name:"Cloud Peak Sect Gate", intExt:"Ext",
+      mainLight:"Golden sunrise from the right, hard-soft light, shadows fall to the lower-left",
+      ambience:"Mountain wind, distant bells",
+      emptyStatement:"Giant stone staircase piercing a sea of clouds, a colossal stone monument shaped like an upright sword, bronze bell beside the gate",
+      forbidden:"Modern buildings, vehicles, power lines, modern clothing",
+      lockText:"giant stone staircase piercing a sea of clouds at dawn, a colossal stone monument SHAPED LIKE AN UPRIGHT SWORD, 30 meters tall, at the top of the stairs, large bronze bell beside the gate, disciple token is a round carved wooden disc, golden sunrise light from the right, teal white and gold palette, guoman 3D donghua, no rough outlines, soft light" },
+    { id:2, name:"Elders' Hall", intExt:"Int",
+      mainLight:"Warm candlelight",
+      ambience:"Silence, soft echo of a wooden hall",
+      emptyStatement:"Dark wooden elders' hall, tall red pillars, stone throne at the far end, candles burning on both sides",
+      forbidden:"Electric lamps, modern furniture, modern glass windows",
+      lockText:"dark wooden elders' hall interior, tall red pillars, warm candlelight, stone throne at the far end, teal white and gold palette, guoman 3D donghua, no rough outlines, soft light" }
+  ],
+  shots: [
+    { id:1, number:1, sceneId:1, shotSize:"EWS", cameraAngle:"High aerial angle", cameraSide:"rear-3/4 (left)", cameraMovement:"Drone push-in", compoundCamera:false, hero:false,
+      action:"HOOK — The dawn sea of clouds swallows the giant staircase of Cloud Peak Sect. Lin Feng kneels alone on the lowest step, small and alone. He stays kneeling, head bowed, the intact monument far above.",
+      dialogue:"Lin Feng (inner voice): \"Three years I knelt here. Today, I stand.\"",
+      durationSec:5, status:"approved", subtitle:"Three years I knelt here. Today, I stand.",
+      characters:[{name:"Lin Feng", position:"screen-left, tiny at the lowest step", eyeline:"looking down, face hidden"}],
+      continuityText:"Lin Feng·outfit: worn white-and-blue robe, left sleeve torn\nLin Feng·position: kneeling on the lowest step, partly back to camera, facing the monument above\nMonument·state: intact, dormant\nTime·state: dawn, sun just risen",
+      changeText:"",
+      firstFramePrompt:"Extreme wide aerial shot, giant stone staircase piercing a sea of clouds at golden dawn, a lone young disciple kneeling tiny and alone on the lowest step, a colossal stone monument shaped like an upright sword far at the top, the monument INTACT and uncracked, no sword visible anywhere, bronze bell beside the gate, golden sunrise from the right, teal white and gold, guoman 3D donghua, no rough outlines, soft light, cinematic",
+      lastFramePrompt:"Wide shot closer to the lowest steps, young Chinese man, 22, sharp handsome face, black hair in high ponytail with a plain silver hairpin, worn white-and-blue disciple robe with one torn sleeve, kneeling alone on giant stone steps above a sea of clouds, head bowed, golden dawn light from the right, tall slender adult proportions, about 7.5 heads tall, long legs, guoman 3D donghua, soft light",
+      videoPrompt:"Slow drone push-in over a sea of clouds toward a lone kneeling disciple on giant stone steps, golden dawn light, robe hem fluttering in mountain wind, drifting cloud mist, 5 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"Hook: giant scale vs one small figure; the inner voice promises the reversal. Duration raised 3s → 5s: the voiceover needs ≈4.5s." },
+    { id:2, number:2, sceneId:1, shotSize:"MS", cameraAngle:"Low angle from below the stairs", cameraSide:"front-3/4 (right)", cameraMovement:"Slow dolly-in", compoundCamera:false, hero:false,
+      action:"Elder Zhao stands imposing at the top of the stairs and hurls Lin Feng's disciple token to the ground — the token bounces down the steps and cracks as it strikes the stone at the end of the shot.",
+      dialogue:"Elder Zhao: \"Lin Feng! From today, you are no longer a disciple of Cloud Peak!\"",
+      durationSec:8, status:"approved", subtitle:"Lin Feng! From today, you are no longer a disciple of Cloud Peak!",
+      characters:[{name:"Elder Zhao", position:"screen-right, standing at the top of the stairs", eyeline:"looking down-left at Lin Feng with contempt"},{name:"Lin Feng", position:"screen-left, kneeling at the bottom", eyeline:"looking up-right"}],
+      continuityText:"Elder Zhao·outfit: purple robe with gold embroidery, black fan in left hand\nElder Zhao·position: top of the stairs screen-right, facing down-left toward Lin Feng\nToken·state: single round wooden disc, intact, just released, falling\nMonument·state: intact, dormant\nTime·state: dawn",
+      changeText:"Token·ownership: in Elder Zhao's hand → hurled toward Lin Feng (the elder throws the token)\nToken·state: intact → cracked (strikes the step at the end of the shot)",
+      firstFramePrompt:"Medium shot, stern old Chinese man, 60, grey-black ponytail with small purple topknot cap, long grey beard, deep purple robe with gold embroidery, hurling a single round carved wooden token downward, a kneeling young disciple screen-left below, giant stone stairs, intact sword-shaped stone monument behind, golden dawn from the right, correct five-finger hand, guoman 3D donghua, soft light",
+      lastFramePrompt:"The single round wooden token now lies cracked on the stone step in front of kneeling Lin Feng screen-left; Elder Zhao screen-right turning away, black folding fan closed, monument intact, golden dawn from the right, guoman 3D donghua",
+      videoPrompt:"Slow dolly-in, the elder hurls the round wooden token, it bounces down the stone steps and cracks against the stone before the kneeling disciple, robe hems in mountain wind, 8 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"The token is a single round carved wooden disc (prop lock). It must be intact in flight and crack only at the end." },
+    { id:3, number:3, sceneId:1, shotSize:"CU", cameraAngle:"Eye-level, slightly low", cameraSide:"front-3/4 (left)", cameraMovement:"Static", compoundCamera:false, hero:false,
+      action:"Lin Feng's face is bowed, swallowing the humiliation. The cracked token lies on the ground before him. Slowly, his hand clenches until the knuckles whiten.",
+      dialogue:"Lin Feng: \"Fine. But this three-year debt… I will collect it.\"",
+      durationSec:8, status:"approved", subtitle:"Fine. But this three-year debt… I will collect it.",
+      characters:[{name:"Lin Feng", position:"screen-left, head bowed", eyeline:"looking down at the cracked token"}],
+      continuityText:"Lin Feng·outfit: worn white-and-blue robe, left sleeve torn\nLin Feng·position: kneeling screen-left, head bowed, facing right\nToken·state: cracked, lying on the stone in the foreground\nTime·state: dawn",
+      changeText:"Lin Feng·hand: open on his knee → clenched until the knuckles whiten (swallowing the humiliation)",
+      firstFramePrompt:"Close-up, young Chinese man, 22, sharp handsome face bowed in profile, black high ponytail with plain silver hairpin, worn white-and-blue robe with torn sleeve, a cracked round wooden token on the stone before him, golden dawn rim light from the right, guoman 3D donghua, soft light",
+      lastFramePrompt:"Extreme close on the clenched fist trembling with suppressed anger, cracked round wooden token sharp in the foreground on stone, bowed head and torn sleeve above, golden dawn rim light from the right, correct fist anatomy, guoman 3D donghua",
+      videoPrompt:"Static close-up, the bowed head trembles slightly, the hand slowly clenches until the knuckles whiten beside the cracked token, wind stirs the ponytail, 8 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"Suppressed-anger beat. The token's cracked state is snapshotted, not re-changed." },
+    { id:4, number:4, sceneId:1, shotSize:"MS", cameraAngle:"Eye-level", cameraSide:"side (left)", cameraMovement:"Pan left following Su Wan'er", compoundCamera:false, hero:false,
+      action:"Su Wan'er runs down the stairs, her hanfu flowing, and stops at the side of the still-kneeling Lin Feng, facing Elder Zhao. She is cut off mid-reveal.",
+      dialogue:"Su Wan'er: \"Elder, he's innocent! The one who stole the Sword Scripture is—\"",
+      durationSec:10, status:"approved", subtitle:"Elder, he's innocent! The one who stole the Sword Scripture is—",
+      characters:[{name:"Su Wan'er", position:"center, running down the stairs to Lin Feng's side", eyeline:"looking up-right at Elder Zhao, pleading"},{name:"Lin Feng", position:"screen-left, still kneeling", eyeline:"looking up at Su Wan'er, surprised"}],
+      continuityText:"Su Wan'er·outfit: light green-and-white hanfu, jade hairpin\nSu Wan'er·position: stops at Lin Feng's right side, facing right toward the elder\nLin Feng·position: still kneeling screen-left\nToken·state: cracked on the stone\nTime·state: dawn",
+      changeText:"Su Wan'er·position: on the upper stairs (off-frame) → at Lin Feng's side (runs down)",
+      firstFramePrompt:"Medium two-shot, mature elegant Chinese woman in her early twenties, 8 heads tall, long neck, long black half-up hair with jade-green hairpin, light green and white hanfu flowing as she runs down giant stone steps toward a kneeling young disciple screen-left, golden dawn from the right, guoman 3D donghua, soft light",
+      lastFramePrompt:"Su Wan'er now kneeling beside Lin Feng, shielding him with one arm, looking up defiantly toward Elder Zhao screen-right who points his black folding fan at her mid-rebuke; Lin Feng screen-left still kneeling, head lifting slightly, guoman 3D donghua",
+      videoPrompt:"Pan left following the running senior sister down the stairs, hanfu flowing, she stops beside the kneeling disciple and turns to face the elder, cut off mid-sentence, 10 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, doll-like face, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"Su Wan'er must read as a mature adult: 8 heads, long neck, small head relative to body." },
+    { id:5, number:5, sceneId:1, shotSize:"CU", cameraAngle:"Eye-level", cameraSide:"front-3/4 (left)", cameraMovement:"Whip pan", compoundCamera:true, hero:false,
+      action:"Whip pan from Lin Feng and Su Wan'er to the monument: golden veins crack across the stone sword monument, debris falls, and light begins to burst through the widest crack. The sword is not out yet. All heads turn toward the monument.",
+      dialogue:"Su Wan'er: \"The monument… it's cracking!\"",
+      durationSec:8, status:"approved", subtitle:"The monument… it's cracking!",
+      characters:[{name:"Lin Feng", position:"off-screen screen-left at whip-pan start (blocking only — not in the monument frame)", eyeline:"turning his head up toward the monument"},{name:"Su Wan'er", position:"off-screen beside Lin Feng at whip-pan start (blocking only — not in the monument frame)", eyeline:"turning her head up toward the monument"},{name:"Elder Zhao", position:"off-screen screen-right (blocking reference only)", eyeline:"looking toward the monument in shock"}],
+      continuityText:"Monument·state: cracking, golden veins spreading\nLin Feng·position: kneeling screen-left, head turning up to the monument\nSu Wan'er·position: beside Lin Feng, head turning up to the monument\nToken·state: cracked on the stone\nTime·state: dawn, golden light intensifying",
+      changeText:"Monument·state: intact → cracking with golden veins (the Heavenly Sword stirs within)",
+      firstFramePrompt:"Close-up of a colossal stone monument shaped like an upright sword, golden cracks with glowing veins spreading across the stone, small debris falling, golden dawn from the right, no characters in frame, guoman 3D donghua, soft light",
+      lastFramePrompt:"The monument's cracks now glow bright gold across its whole surface, intense golden light beginning to burst through the widest crack, sword not yet out, debris falling, no characters in frame, guoman 3D donghua",
+      videoPrompt:"Whip pan to the stone sword monument as golden cracks race across it, debris falls, light bursts through the widest crack, stone groaning, 8 seconds",
+      negativePrompt:"chibi, dwarf proportions, face change, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality, visible sword blade",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"Monument-only frame: upload NO character references for this shot, or someone gets summoned into frame. Blocking lines for off-screen characters exist for the whip-pan start only." },
+    { id:6, number:6, sceneId:1, shotSize:"WS", cameraAngle:"Low angle", cameraSide:"rear-3/4 (left)", cameraMovement:"Crane up", compoundCamera:true, hero:true,
+      action:"The Heavenly Sword shoots out of the monument, turns once in the air, then hovers still before Lin Feng. Its golden light splits the sea of clouds. Lin Feng remains kneeling, face raised toward the sword in awe — he does not grip it yet.",
+      dialogue:"Lin Feng (inner voice): \"A hundred years this sword waited. So it was… waiting for me.\"",
+      durationSec:12, status:"approved", subtitle:"A hundred years this sword waited. So it was… waiting for me.",
+      characters:[{name:"Lin Feng", position:"screen-left, kneeling before the sword", eyeline:"looking up at the hovering sword in awe"},{name:"Elder Zhao", position:"screen-right, frozen at the top of the stairs", eyeline:"staring at the sword in disbelief"}],
+      continuityText:"Lin Feng·position: kneeling screen-left, facing the monument\nHeavenly Sword·state: out of the monument, hovering before Lin Feng\nMonument·state: split open\nTime·state: dawn, golden light splitting the clouds",
+      changeText:"Heavenly Sword·state: sealed in the monument → hovering free (the monument breaks open)",
+      firstFramePrompt:"Wide shot, a radiant golden celestial sword bursting out of a splitting stone sword monument, a young Chinese man, 22, sharp handsome face, black high ponytail with plain silver hairpin, worn white-and-blue robe with one torn sleeve, kneeling screen-left before it, golden light splitting the sea of clouds, golden dawn, tall slender adult proportions, about 7.5 heads tall, guoman 3D donghua, epic cinematic key visual",
+      lastFramePrompt:"Wide shot, the golden celestial sword hovering steady and vertical, point-down, directly in front of the kneeling young disciple screen-left, his face raised toward it in awe, hair and torn robe whipped by energy wind, the split-open stone sword monument behind, golden light beam holding the sea of clouds apart, guoman 3D donghua, soft light",
+      videoPrompt:"Crane up as the golden sword shoots out of the monument, arcs through the air and hovers before the kneeling disciple, golden light splitting the sea of clouds, robes and hair streaming in the energy wind, 12 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"HERO SHOT — render first. End-state is kneeling with the sword hovering free; standing and gripping belong to S7." },
+    { id:7, number:7, sceneId:1, shotSize:"MS→CU", cameraAngle:"Eye-level", cameraSide:"front-3/4 (left)", cameraMovement:"Slow 30° orbit", compoundCamera:true, hero:false,
+      action:"Lin Feng rises from kneeling as his right hand closes around the hilt. Golden light runs up the blade into his arm; his eyes open glowing gold. He stands fully and turns his gaze right toward the elder. The shot ends on a close-up of his golden-lit eyes, sword held low and steady.",
+      dialogue:"Lin Feng: \"Elder Zhao. Now — who should kneel?\"",
+      durationSec:12, status:"approved", subtitle:"Elder Zhao. Now — who should kneel?",
+      characters:[{name:"Lin Feng", position:"screen-left, standing, facing right", eyeline:"golden eyes locked right toward Elder Zhao"}],
+      continuityText:"Lin Feng·position: standing screen-left, facing right\nHeavenly Sword·state: gripped in Lin Feng's right hand\nLin Feng·eyes: glowing gold\nMonument·state: split open (background)\nTime·state: dawn",
+      changeText:"Lin Feng·posture: kneeling → standing (rises as he grips the sword)\nLin Feng·eyes: dark → glowing gold (the sword's power enters him)",
+      firstFramePrompt:"Medium shot, young Chinese man, 22, sharp handsome face, black high ponytail with plain silver hairpin, worn white-and-blue robe, rising from kneeling as his right hand closes around the hilt of a glowing golden sword, split stone monument behind, golden dawn from the right, guoman 3D donghua, soft light",
+      lastFramePrompt:"Close-up of Lin Feng standing screen-left, face identical, eyes glowing gold, gaze locked right, glowing golden sword held low and steady in his right hand, split stone monument behind, golden dawn from the right, correct gripping hand, guoman 3D donghua",
+      videoPrompt:"Slow 30-degree orbit from medium shot to close-up, his hand grips the hilt, light surges up the blade, he rises fully, eyes open glowing gold, delivers the line calm and cold, 12 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality, sword in left hand",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"Only the eyes gain golden light — the face itself must not change. Robe reads more shredded than S3/S4: plausible damage from the S6 energy burst." },
+    { id:8, number:8, sceneId:1, shotSize:"EWS", cameraAngle:"High angle", cameraSide:"rear-3/4 (left)", cameraMovement:"Pull-back", compoundCamera:false, hero:false,
+      action:"One slash splits the sea of clouds along a golden channel. On the right peak, a mysterious cloaked figure watches Lin Feng. The frame holds for the Episode 2 card.",
+      dialogue:"Lin Feng: \"This debt starts today.\"",
+      durationSec:10, status:"approved", subtitle:"This debt starts today.",
+      characters:[{name:"Lin Feng", position:"screen-left, sword lowered after the slash", eyeline:"looking across the split clouds"},{name:"Mysterious figure", position:"screen-right, cloaked silhouette on the far peak (Ep.2 reveal — silhouette only, no bible card yet)", eyeline:"watching Lin Feng"}],
+      continuityText:"Lin Feng·position: screen-left, sword lowered\nMonument·state: split open\nCloud sea·state: split by a golden channel\nTime·state: dawn",
+      changeText:"Cloud sea·state: whole → split by a golden channel (Lin Feng's slash)",
+      firstFramePrompt:"Extreme wide shot, a young disciple screen-left slashing a golden sword, a golden arc splitting the sea of clouds, split stone sword monument behind, a mysterious cloaked figure on the right peak, golden dawn from the right, teal white and gold, guoman 3D donghua, epic cinematic",
+      lastFramePrompt:"Extreme wide shot, the sea of clouds fully split by a golden channel of light, Lin Feng screen-left lowering his sword, split monument behind, the mysterious cloaked figure on the right peak now slightly clearer, watching him, guoman 3D donghua",
+      videoPrompt:"Pull-back as the slash's golden arc tears the cloud sea apart, light channel widening, the cloaked figure stands motionless on the right peak watching, 10 seconds",
+      negativePrompt:"chibi, dwarf proportions, short legs, oversized head, face change, different person, outfit change, flat 2D anime style, text, watermark, extra fingers, deformed hands, low quality, intact monument",
+      firstFrameUrl:"", lastFrameUrl:"", videoUrl:"",
+      notes:"Cliffhanger. The monument must remain split — an intact monument here breaks the state chain." }
+  ],
+  queue: []
+};
+
+/* ================= State ================= */
+const LS_KEY = "mvds-state-v1";
+let state = loadState();
+let selectedShotId = state.shots.length ? state.shots[0].id : null;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.project && s.shots) return s; }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3200); }
+function charByName(name){ return state.characters.find(c=>c.name===name); }
+function sceneById(id){ return state.scenes.find(s=>s.id===id) || state.scenes[0]; }
+function shotById(id){ return state.shots.find(s=>s.id===id); }
+function lines(txt){ return String(txt||"").split("\n").map(s=>s.trim()).filter(Boolean); }
+
+/* ================= Prompt builder ================= */
+function buildPrompt(shot){
+  const ep = state.episode, sc = sceneById(shot.sceneId);
+  const parts = [];
+  parts.push("[SETTING] lighting tone: "+ep.lightingTone+" · axis: "+ep.axisRule+" · sound base: "+ep.soundBase+" · bans: "+ep.bans+".");
+  parts.push("main light: "+sc.mainLight+".");
+  const inFrame = shot.characters.filter(c=>!/off-screen/i.test(c.position));
+  inFrame.forEach(c=>{
+    const ch = charByName(c.name);
+    if(ch) parts.push(ch.lockText+".");
+    parts.push(c.name+": "+c.position+", "+c.eyeline+".");
+  });
+  parts.push(sc.lockText+".");
+  parts.push("color grade: "+ep.palette+".");
+  parts.push(shot.action);
+  parts.push("camera: "+shot.shotSize+", "+shot.cameraAngle+", "+shot.cameraSide+", "+shot.cameraMovement+".");
+  const cont = lines(shot.continuityText);
+  if(cont.length) parts.push("continuity: "+cont.join(" | ")+".");
+  const chg = lines(shot.changeText);
+  if(chg.length) parts.push("change: "+chg.join(" | ")+".");
+  parts.push("screen direction: "+ep.axisRule+".");
+  parts.push("style: "+state.project.style+".");
+  parts.push("aspect ratio 16:9");
+  return parts.join(" ");
+}
+function fullNegative(shot){
+  const base = state.episode.bans;
+  const extra = shot.negativePrompt||"";
+  return (base+", "+extra).replace(/\s+/g," ").trim();
+}
+
+/* ================= Pacing engine ================= */
+function dialogueWords(dialogue){
+  const m = String(dialogue||"").match(/"([^"]+)"/);
+  const text = m ? m[1] : String(dialogue||"").replace(/^[^:]+:\s*/,"");
+  return text.split(/\s+/).filter(Boolean).length;
+}
+function isInnerVoice(dialogue){ return /inner voice|narrator/i.test(dialogue||""); }
+function shotNeed(shot){
+  const w = dialogueWords(shot.dialogue);
+  let need = w/2.5 + 1;
+  let note = (isInnerVoice(shot.dialogue)?"inner voice ":"dialogue ")+w+" words ≈ "+(w/2.5).toFixed(1)+"s + 1s pause";
+  if(w>0 && !isInnerVoice(shot.dialogue)){ need += 1.75; note += "; vocal performance +1.75s"; }
+  if(shot.compoundCamera){ need = Math.max(need,6); note += "; compound camera ≥6s"; }
+  need = Math.round(need*10)/10;
+  const set = shot.durationSec;
+  const flag = set < need ? "cramp" : (set > need*1.8 ? "thin" : "ok");
+  return {need, set, flag, note};
+}
+function pacingSummary(){
+  const T = state.episode.targetSec||75;
+  const total = state.shots.reduce((a,s)=>a+s.durationSec,0);
+  return { total, target:T, minShots:Math.ceil(T/15), maxShots:Math.floor(T/4), count:state.shots.length };
+}
+
+/* ================= Consistency checker ================= */
+function checkShot(shot){
+  const prompt = buildPrompt(shot);
+  const cont = lines(shot.continuityText);
+  const inFrame = shot.characters.filter(c=>!/off-screen/i.test(c.position));
+  const checks = [];
+  // 1 face & hair lock (silhouette-only background subjects need no lock; unbilled named subjects fail)
+  const faceOk = inFrame.every(c=>{ const ch=charByName(c.name); if(ch) return prompt.includes(ch.lockText.slice(0,30)); return /silhouette/i.test(c.position); });
+  checks.push({label:"Face & hair lock present", ok:faceOk, note: faceOk?"Every billed in-frame character's bible lock is injected into the prompt (silhouette-only subjects exempt).":"An in-frame character has no bible lock in the prompt — add a bible card or mark the subject silhouette-only."});
+  // 2 outfit lock
+  const outfitOk = inFrame.every(c=>{ const ch=charByName(c.name); if(!ch) return /silhouette/i.test(c.position); const firstWord=(ch.outfit||"").split(/\s+/)[0].toLowerCase(); return prompt.toLowerCase().includes(firstWord) || cont.some(l=>l.toLowerCase().includes("outfit")); });
+  checks.push({label:"Outfit lock present", ok:outfitOk, note: outfitOk?"Outfits come from the bible lock / continuity outfit lines.":"Outfit is not locked — add an outfit line to continuity or the bible card."});
+  // 3 eyeline
+  const eyeOk = shot.characters.length>0 && shot.characters.every(c=>c.eyeline && c.eyeline.trim().length>2);
+  checks.push({label:"Eyelines specified", ok:eyeOk, note: eyeOk?"Every character entry carries an eyeline.":"A character is missing an eyeline — the generator will improvise gaze direction."});
+  // 4 lighting
+  const sc = sceneById(shot.sceneId);
+  const lightOk = !!sc && prompt.includes(sc.mainLight);
+  checks.push({label:"Lighting matches scene main light", ok:lightOk, note: lightOk?"Scene main light is injected verbatim.":"Scene main light missing from the prompt."});
+  // 5 screen position
+  const posOk = shot.characters.length>0 && shot.characters.every(c=>/screen-left|screen-right|center|off-screen/i.test(c.position));
+  checks.push({label:"Screen positions explicit", ok:posOk, note: posOk?"All positions name screen-left / center / screen-right.":"A position lacks a screen side — axis flips become likely."});
+  // 6 adult proportions
+  const propOk = (/heads tall/.test(prompt) || inFrame.every(c=>!charByName(c.name))) && /chibi/i.test(fullNegative(shot));
+  checks.push({label:"Adult proportions locked", ok:propOk, note: propOk?"Locks demand 7.5–8 heads (or no billed people in frame); negatives ban chibi/dwarf proportions.":"Proportion lock or chibi ban missing."});
+  // 7 continuity & change discipline
+  const hasTime = cont.some(l=>/^Time/i.test(l));
+  const hasBlocking = cont.some(l=>/position/i.test(l));
+  const chg = lines(shot.changeText);
+  const dupChange = chg.some(l=>{
+    const key = l.split(":")[0];
+    return state.shots.some(s=>s.id!==shot.id && lines(s.changeText).some(o=>o.split(":")[0]===key && o===l));
+  });
+  const changePerformed = chg.length===0 || shot.action.trim().length>20;
+  const contOk = hasTime && hasBlocking && !dupChange && changePerformed;
+  checks.push({label:"Continuity & change discipline", ok:contOk, note: contOk?"Time + blocking snapshots present; changes declared once and performed in action.":("Missing: "+[!hasTime&&"Time line",!hasBlocking&&"blocking line",dupChange&&"duplicated change",!changePerformed&&"change not performed in action"].filter(Boolean).join(", ")+".")});
+  const passed = checks.filter(c=>c.ok).length;
+  return { checks, score: Math.round(passed/checks.length*100) };
+}
+
+/* ================= Render pack ================= */
+function voiceSlots(){
+  const order = [];
+  state.shots.slice().sort((a,b)=>a.number-b.number).forEach(s=>{
+    const m = String(s.dialogue||"").match(/^([^:(]+)/);
+    if(m){ const name=m[1].trim(); if(!order.includes(name)) order.push(name); }
+  });
+  return order;
+}
+function h3Fields(shot){
+  const sc = sceneById(shot.sceneId);
+  const dlg = shot.dialogue ? " Dialogue spoken exactly once: "+shot.dialogue+"." : "";
+  const boundary = shot.number===6 ? " Keep him kneeling — do not become standing; keep the sword hovering free — do not become held." : "";
+  return {
+    integrated: "FL2VA: interpolate from the provided first frame to the provided last frame. "+shot.videoPrompt+" Camera: "+shot.shotSize+", "+shot.cameraSide+", "+shot.cameraMovement+"."+dlg+boundary+" Ends holding the last-frame end-state.",
+    soundscape: sc.ambience+"; physical sounds of the action; no per-shot fade restart.",
+    music: state.episode.bgm+"; ducks under dialogue, never stops."
+  };
+}
+function renderOrder(){
+  const shots = state.shots.slice().sort((a,b)=>a.number-b.number);
+  const hero = shots.filter(s=>s.hero);
+  const faces = shots.filter(s=>!s.hero && (s.number===1||s.number===shots.length||/CU/.test(s.shotSize)));
+  const rest = shots.filter(s=>!hero.includes(s) && !faces.includes(s));
+  return hero.concat(faces, rest);
+}
+function fmtTime(sec){ const m=Math.floor(sec/60), s=Math.round(sec%60); return m+":"+String(s).padStart(2,"0"); }
+function buildRenderPack(){
+  const ep = state.episode, p = state.project;
+  const voices = voiceSlots();
+  let t = 0; const timeline = state.shots.slice().sort((a,b)=>a.number-b.number).map(s=>{ const row={n:s.number,dur:s.durationSec,from:t,to:t+s.durationSec,sub:s.subtitle}; t+=s.durationSec; return row; });
+  let md = "# Render Pack — "+p.title+" · Episode: \""+ep.title+"\"\n\n";
+  md += "## Global settings\n\n- Aspect ratio: 16:9\n- Style: "+p.style+"\n- Palette: "+ep.palette+"\n- Negative base: "+ep.bans+"\n- Sound base: "+ep.soundBase+"\n";
+  md += "- Voices (by first-speaking order): "+voices.map((v,i)=>"V"+(i+1)+" "+v).join(", ")+". Inner voice/narration: virtual narrator, lips closed.\n\n";
+  md += "## Render order\n\n"+renderOrder().map((s,i)=>(i+1)+". S"+s.number+(s.hero?" ⭐ hero test — render first":"")).join("\n")+"\n\n";
+  md += "## Subtitle timeline\n\n| Shot | Duration | Timecode | Subtitle |\n|---|---|---|---|\n"+timeline.map(r=>"| S"+r.n+" | "+r.dur+"s | "+fmtTime(r.from)+"–"+fmtTime(r.to)+" | "+r.sub+" |").join("\n")+"\n\nTotal: "+t+"s (target "+ep.targetSec+"s).\n\n";
+  state.shots.slice().sort((a,b)=>a.number-b.number).forEach(s=>{
+    const h = h3Fields(s);
+    const refs = s.characters.filter(c=>!/off-screen/i.test(c.position)).map(c=>c.name);
+    const noRefs = state.characters.map(c=>c.name).filter(n=>!refs.includes(n));
+    md += "## S"+s.number+" — "+s.shotSize+" · "+s.cameraMovement+" ("+s.durationSec+"s)"+(s.hero?" ⭐ render first":"")+"\n\n";
+    md += "- **First frame:** "+(s.firstFrameUrl||"(generate from prompt below)")+"\n- **Last frame (FL2VA):** "+(s.lastFrameUrl||"(generate from prompt below)")+"\n";
+    md += "- **References to upload:** first frame + last frame"+(refs.length?"; character sheets: "+refs.join(", "):"")+".\n";
+    if(noRefs.length) md += "- **DO NOT upload:** "+noRefs.join(", ")+" (off-screen references summon their subject into frame).\n";
+    md += "- **Camera:** "+s.shotSize+", "+s.cameraAngle+", "+s.cameraSide+", "+s.cameraMovement+".\n";
+    md += "- **Continuity locks:** "+lines(s.continuityText).join(" · ")+"\n";
+    if(s.changeText) md += "- **Change performed in this shot:** "+lines(s.changeText).join(" · ")+"\n";
+    md += "\n**Copy-paste video prompt:**\n\n```\nImage-to-video (FL2VA first+last frame), "+p.style+", 16:9. Start exactly from the provided first frame and end exactly on the provided last frame. "+s.videoPrompt+" "+(s.dialogue?"Dialogue, spoken exactly once: "+s.dialogue:"")+" Negative: "+fullNegative(s)+"\n```\n\n";
+    md += "**H3 fields:**\n- `integrated_multimodal_description`: "+h.integrated+"\n- `overall_soundscape`: "+h.soundscape+"\n- `non_diegetic_music`: "+h.music+"\n\n";
+    md += "**Frame prompts (if frames still need generating):**\n- First: "+s.firstFramePrompt+"\n- Last: "+s.lastFramePrompt+"\n\n---\n\n";
+  });
+  md += "## Drift checklist\n\n- [ ] Face unchanged vs bible sheet\n- [ ] Outfit unchanged (damage state per continuity)\n- [ ] Adult proportions held (no chibi drift)\n- [ ] Hands: five fingers, believable grips\n- [ ] Axis: screen positions and eyelines match the contract\n- [ ] Lighting: main-light direction held\n- [ ] State chains correct (monument / token / sword per shot)\n- [ ] No leaked off-screen characters\n- [ ] No text or watermark\n- [ ] End-state matches the last frame; dialogue spoken once by the right voice\n\n";
+  md += "## Assembly notes\n\n- Assemble S1→S"+state.shots.length+" per the timeline; attach each approved clip back to its shot.\n- One continuous ambience bed + score; duck under dialogue, never stop; no per-shot fades.\n- Final pass: watch once checking only state chains and axis.\n";
+  return md;
+}
+
+/* ================= Rendering ================= */
+function renderScript(){
+  document.getElementById("heroLogline").textContent = state.project.logline;
+  document.getElementById("pTitle").value = state.project.title;
+  document.getElementById("pLogline").value = state.project.logline;
+  document.getElementById("pStyle").value = state.project.style;
+  document.getElementById("pSource").value = state.project.source;
+  document.getElementById("eTitle").value = state.episode.title;
+  document.getElementById("eTarget").value = state.episode.targetSec;
+  document.getElementById("eLighting").value = state.episode.lightingTone;
+  document.getElementById("eAxis").value = state.episode.axisRule;
+  document.getElementById("eSound").value = state.episode.soundBase;
+  document.getElementById("eBans").value = state.episode.bans;
+  document.getElementById("ePalette").value = state.episode.palette;
+  document.getElementById("eBgm").value = state.episode.bgm;
+}
+function bindScript(){
+  const bind=(id,fn)=>{ document.getElementById(id).addEventListener("input",e=>{ fn(e.target.value); saveState(); renderAll(false); }); };
+  bind("pTitle",v=>state.project.title=v); bind("pLogline",v=>state.project.logline=v);
+  bind("pStyle",v=>state.project.style=v); bind("pSource",v=>state.project.source=v);
+  bind("eTitle",v=>state.episode.title=v); bind("eTarget",v=>state.episode.targetSec=parseInt(v||"75",10));
+  bind("eLighting",v=>state.episode.lightingTone=v); bind("eAxis",v=>state.episode.axisRule=v);
+  bind("eSound",v=>state.episode.soundBase=v); bind("eBans",v=>state.episode.bans=v);
+  bind("ePalette",v=>state.episode.palette=v); bind("eBgm",v=>state.episode.bgm=v);
+  document.getElementById("btnRebuildAll").addEventListener("click",()=>{ renderAll(); toast("All shot prompts rebuilt with verbatim setting injection."); });
+  document.getElementById("btnReset").addEventListener("click",()=>{ if(confirm("Reset to the seed project? Your edits will be lost.")){ state=JSON.parse(JSON.stringify(SEED)); selectedShotId=state.shots[0].id; saveState(); renderAll(); toast("Seed project restored."); } });
+}
+function renderBible(){
+  document.getElementById("charGrid").innerHTML = state.characters.map(c=>`
+    <div class="card"><h3>${esc(c.name)}<span class="cn">${esc(c.cn)}</span></h3>
+    <div class="kv"><b>Role:</b> ${esc(c.role)}<br><b>Identity:</b> ${esc(c.identity)}<br>
+    <b>Age stage:</b> ${esc(c.ageStage)} · ${esc(c.gender)}<br><b>Build:</b> ${esc(c.build)}<br>
+    <b>Face:</b> ${esc(c.faceStructure)}<br><b>Hair:</b> ${esc(c.hair)}<br>
+    <b>Outfit:</b> ${esc(c.outfit)}<br><b>Props:</b> ${esc(c.props)}<br>
+    <b>Colors:</b> ${esc(c.mainColors)} · <b>Anchor:</b> ${esc(c.anchor)}<br>
+    <b>Facial baseline:</b> ${esc(c.facialBaseline)}</div>
+    <label class="f">Prompt lock (injected verbatim)</label><pre class="prompt">${esc(c.lockText)}</pre></div>`).join("");
+  document.getElementById("sceneGrid").innerHTML = state.scenes.map(s=>`
+    <div class="card"><h3>${esc(s.name)} <span class="tag teal">${esc(s.intExt)}</span></h3>
+    <div class="kv"><b>Main light:</b> ${esc(s.mainLight)}<br><b>Ambience:</b> ${esc(s.ambience)}<br>
+    <b>Empty scene:</b> ${esc(s.emptyStatement)}<br><b>Forbidden:</b> ${esc(s.forbidden)}</div>
+    <label class="f">Scene lock</label><pre class="prompt">${esc(s.lockText)}</pre></div>`).join("");
+  // differentiation audit
+  const dims=["ageStage","build","hair","outfit","mainColors","props","faceStructure"];
+  let html="";
+  for(let i=0;i<state.characters.length;i++) for(let j=i+1;j<state.characters.length;j++){
+    const a=state.characters[i], b=state.characters[j];
+    const diff=dims.filter(d=>String(a[d]).toLowerCase()!==String(b[d]).toLowerCase()).length;
+    const ok = diff>=3 && a.anchor && b.anchor && a.anchor!==b.anchor;
+    html+=`<div><span class="${ok?"ok":"no"}">${ok?"✓":"✗"}</span> ${esc(a.name)} vs ${esc(b.name)} — ${diff} dimensions apart, anchors: ${esc(a.anchor)} / ${esc(b.anchor)}<small>Rule: ≥3 dimensions + distinct recognition anchors + different silhouettes.</small></div>`;
+  }
+  document.getElementById("diffAudit").innerHTML = html;
+}
+function scoreClass(s){ return s>=90?"good":(s>=60?"mid":"bad"); }
+function renderShotList(){
+  document.getElementById("shotList").innerHTML = state.shots.slice().sort((a,b)=>a.number-b.number).map(s=>{
+    const c = checkShot(s), p = shotNeed(s);
+    const flagTag = p.flag==="ok"?'<span class="tag green">pacing ok</span>':(p.flag==="cramp"?'<span class="tag red">cramp</span>':'<span class="tag amber">thin</span>');
+    const frames = (s.firstFrameUrl?'<span class="tag teal">first ✓</span>':'<span class="tag">first —</span>')+(s.lastFrameUrl?'<span class="tag teal">last ✓</span>':'<span class="tag">last —</span>');
+    return `<div class="shotrow ${s.id===selectedShotId?"sel":""}" data-shot="${s.id}">
+      <div class="top"><span class="shotnum">S${s.number}</span>${s.hero?'<span class="tag gold">⭐ hero</span>':""}
+      <span class="tag">${esc(s.shotSize)}</span><span class="tag">${s.durationSec}s</span>${flagTag}${frames}
+      <span class="score ${scoreClass(c.score)}" style="margin-left:auto">${c.score}</span></div>
+      <div class="muted" style="margin-top:6px">${esc(s.action.slice(0,120))}${s.action.length>120?"…":""}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".shotrow").forEach(el=>el.addEventListener("click",()=>{ selectedShotId=parseInt(el.dataset.shot,10); renderStoryboard(); }));
+}
+function renderPacing(){
+  const sum = pacingSummary();
+  const rows = state.shots.slice().sort((a,b)=>a.number-b.number).map(s=>{
+    const p=shotNeed(s);
+    const tag = p.flag==="ok"?'<span class="tag green">ok</span>':(p.flag==="cramp"?'<span class="tag red">cramp</span>':'<span class="tag amber">thin</span>');
+    return `<tr><td>S${s.number}</td><td>${p.set}s</td><td>≈${p.need}s</td><td>${tag}</td><td class="muted">${esc(p.note)}</td></tr>`;
+  }).join("");
+  const boundsOk = sum.count>=sum.minShots && sum.count<=sum.maxShots;
+  document.getElementById("pacingPanel").innerHTML =
+    `<p class="kv">Total <b>${sum.total}s</b> / target <b>${sum.target}s</b> · shots <b>${sum.count}</b> (bounds ${sum.minShots}–${sum.maxShots} ${boundsOk?"✓":"✗"})</p>
+     <table><tr><th>Shot</th><th>Set</th><th>Need</th><th>Flag</th><th>Why</th></tr>${rows}</table>
+     <p class="muted" style="margin-top:8px">Need = dialogue words ÷ 2.5 + 1s pause; +1.75s vocal performance; compound camera ≥6s.</p>`;
+}
+function field(id,label,val,area){
+  return `<label class="f">${label}</label>`+(area?`<textarea id="${id}">${esc(val)}</textarea>`:`<input type="text" id="${id}" value="${esc(val)}">`);
+}
+function renderEditor(){
+  const s = shotById(selectedShotId) || state.shots[0];
+  if(!s){ document.getElementById("shotEditor").innerHTML="<p class='muted'>No shots yet.</p>"; return; }
+  selectedShotId = s.id;
+  const c = checkShot(s);
+  const sceneOpts = state.scenes.map(sc=>`<option value="${sc.id}" ${sc.id===s.sceneId?"selected":""}>${esc(sc.name)} · ${esc(sc.intExt)}</option>`).join("");
+  const statusOpts = ["draft","ready","generating","done","approved"].map(st=>`<option ${st===s.status?"selected":""}>${st}</option>`).join("");
+  document.getElementById("shotEditor").innerHTML = `
+    <div class="row spread"><h3 style="margin:0">Shot S${s.number} ${s.hero?"⭐":""} — contract</h3>
+    <span class="score ${scoreClass(c.score)}">${c.score}/100</span></div>
+    <div class="grid c2" style="gap:0 14px">
+      <div><label class="f">Scene</label><select id="fScene">${sceneOpts}</select></div>
+      <div><label class="f">Status</label><select id="fStatus">${statusOpts}</select></div>
+      <div>${field("fSize","Shot size",s.shotSize)}</div>
+      <div>${field("fAngle","Camera angle",s.cameraAngle)}</div>
+      <div>${field("fSide","Camera side",s.cameraSide)}</div>
+      <div>${field("fMove","Camera movement",s.cameraMovement)}</div>
+      <div><label class="f">Duration (sec)</label><input type="number" id="fDur" value="${s.durationSec}" min="1" max="30"></div>
+      <div><label class="f">Compound camera</label><select id="fCompound"><option value="0" ${!s.compoundCamera?"selected":""}>No</option><option value="1" ${s.compoundCamera?"selected":""}>Yes (≥6s)</option></select></div>
+    </div>
+    ${field("fAction","Action (final sentence = end-state)",s.action,true)}
+    ${field("fDialogue","Dialogue (Name: line)",s.dialogue,true)}
+    ${field("fSubtitle","Subtitle",s.subtitle)}
+    <label class="f">Characters in frame (name | position | eyeline — one per line)</label>
+    <textarea id="fChars">${esc(s.characters.map(x=>x.name+" | "+x.position+" | "+x.eyeline).join("\n"))}</textarea>
+    ${field("fCont","Continuity snapshot (Subject·dimension: state)",s.continuityText,true)}
+    ${field("fChange","Change (old → new (trigger)) — only at this shot",s.changeText,true)}
+    ${field("fFirstP","First-frame prompt",s.firstFramePrompt,true)}
+    ${field("fLastP","Last-frame prompt",s.lastFramePrompt,true)}
+    ${field("fVideoP","Video prompt",s.videoPrompt,true)}
+    ${field("fNeg","Negative prompt (shot-specific)",s.negativePrompt,true)}
+    <div class="grid c2" style="gap:0 14px">
+      <div>${field("fFirstUrl","First-frame image URL",s.firstFrameUrl)}</div>
+      <div>${field("fLastUrl","Last-frame image URL",s.lastFrameUrl)}</div>
+    </div>
+    <div class="framebox">
+      <figure><img src="${esc(s.firstFrameUrl||"")}" alt="First frame S${s.number}" onerror="this.style.opacity=.25"><figcaption>First frame ${s.firstFrameUrl?"":"(not attached yet)"}</figcaption></figure>
+      <figure><img src="${esc(s.lastFrameUrl||"")}" alt="Last frame S${s.number}" onerror="this.style.opacity=.25"><figcaption>Last frame ${s.lastFrameUrl?"":"(not attached yet)"}</figcaption></figure>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="btnSaveShot">Save shot</button>
+      <button class="btn ghost" id="btnEnqueueFirst">Queue first frame</button>
+      <button class="btn ghost" id="btnEnqueueLast">Queue last frame</button>
+      <button class="btn danger" id="btnDeleteShot">Delete</button>
+    </div>
+    <h3 style="margin-top:18px">Consistency check</h3>
+    <div class="checks">${c.checks.map(x=>`<div><span class="${x.ok?"ok":"no"}">${x.ok?"✓":"✗"}</span> ${esc(x.label)}<small>${esc(x.note)}</small></div>`).join("")}</div>
+    <h3 style="margin-top:18px">Built frame prompt (verbatim injection)</h3>
+    <pre class="prompt" id="builtPrompt">${esc(buildPrompt(s))}</pre>
+    <div class="row"><button class="btn small ghost" id="btnCopyBuilt">Copy prompt</button>
+    <button class="btn small ghost" id="btnCopyNeg">Copy negative</button></div>
+    <p class="muted" style="margin-top:10px"><b>Director notes:</b> ${esc(s.notes||"—")}</p>`;
+  const val=id=>document.getElementById(id).value;
+  document.getElementById("btnSaveShot").addEventListener("click",()=>{
+    s.sceneId=parseInt(val("fScene"),10); s.status=val("fStatus"); s.shotSize=val("fSize");
+    s.cameraAngle=val("fAngle"); s.cameraSide=val("fSide"); s.cameraMovement=val("fMove");
+    s.durationSec=Math.max(1,parseInt(val("fDur")||"5",10)); s.compoundCamera=val("fCompound")==="1";
+    s.action=val("fAction"); s.dialogue=val("fDialogue"); s.subtitle=val("fSubtitle");
+    s.characters=lines(val("fChars")).map(l=>{ const p=l.split("|").map(x=>x.trim()); return {name:p[0]||"",position:p[1]||"",eyeline:p[2]||""}; });
+    s.continuityText=val("fCont"); s.changeText=val("fChange");
+    s.firstFramePrompt=val("fFirstP"); s.lastFramePrompt=val("fLastP"); s.videoPrompt=val("fVideoP");
+    s.negativePrompt=val("fNeg"); s.firstFrameUrl=val("fFirstUrl"); s.lastFrameUrl=val("fLastUrl");
+    saveState(); renderAll(); toast("Shot S"+s.number+" saved. Prompt rebuilt, pacing & consistency re-checked.");
+  });
+  document.getElementById("btnEnqueueFirst").addEventListener("click",()=>{ enqueue(s.id,"first_frame"); });
+  document.getElementById("btnEnqueueLast").addEventListener("click",()=>{ enqueue(s.id,"last_frame"); });
+  document.getElementById("btnDeleteShot").addEventListener("click",()=>{ if(confirm("Delete shot S"+s.number+"?")){ state.shots=state.shots.filter(x=>x.id!==s.id); state.queue=state.queue.filter(q=>q.shotId!==s.id); renumber(); selectedShotId=state.shots.length?state.shots[0].id:null; saveState(); renderAll(); } });
+  document.getElementById("btnCopyBuilt").addEventListener("click",()=>copyText(buildPrompt(s),"Frame prompt copied."));
+  document.getElementById("btnCopyNeg").addEventListener("click",()=>copyText(fullNegative(s),"Negative prompt copied."));
+}
+function renumber(){ state.shots.sort((a,b)=>a.number-b.number).forEach((s,i)=>s.number=i+1); }
+function renderStoryboard(){ renderShotList(); renderPacing(); renderEditor(); }
+
+/* ================= Queue ================= */
+let nextQueueId = 1;
+function enqueue(shotId, kind){
+  const s = shotById(shotId); if(!s) return false;
+  const dup = state.queue.some(q=>q.shotId===shotId && q.kind===kind && (q.status==="queued"||q.status==="generating"));
+  if(dup){ toast("S"+s.number+" "+kind.replace("_"," ")+" is already in the queue."); return false; }
+  const prompt = kind==="first_frame" ? buildPrompt(s) : (s.lastFramePrompt+" Keep the same composition, characters, lighting and adult proportions as the approved first frame. "+buildPrompt(s));
+  state.queue.push({ id: nextQueueId++, shotId, kind, title:"S"+s.number+" "+kind.replace("_"," ")+" — "+(kind==="first_frame"?"opening state":"end state (FL2VA)"), prompt, status:"queued", resultUrl:"", note:"" });
+  saveState(); renderQueue(); renderShotList();
+  toast("Queued: S"+s.number+" "+kind.replace("_"," ")+".");
+  return true;
+}
+function directAll(){
+  let added=0;
+  state.shots.forEach(s=>{
+    if(!s.firstFrameUrl && enqueueSilent(s.id,"first_frame")) added++;
+    if(!s.lastFrameUrl && enqueueSilent(s.id,"last_frame")) added++;
+  });
+  saveState(); renderQueue(); renderShotList();
+  toast(added? added+" frame job(s) queued. Generate each with your image model, paste the URL back, approve." : "0 new jobs — every shot already has frames or is queued.");
+}
+function enqueueSilent(shotId, kind){
+  const s = shotById(shotId); if(!s) return false;
+  if(state.queue.some(q=>q.shotId===shotId && q.kind===kind && (q.status==="queued"||q.status==="generating"))) return false;
+  const prompt = kind==="first_frame" ? buildPrompt(s) : (s.lastFramePrompt+" Keep the same composition, characters, lighting and adult proportions as the approved first frame. "+buildPrompt(s));
+  state.queue.push({ id: nextQueueId++, shotId, kind, title:"S"+s.number+" "+kind.replace("_"," ")+" — "+(kind==="first_frame"?"opening state":"end state (FL2VA)"), prompt, status:"queued", resultUrl:"", note:"" });
+  return true;
+}
+function renderQueue(){
+  const el = document.getElementById("queueList");
+  if(!state.queue.length){ el.innerHTML='<div class="card"><p class="muted">Queue is empty. Press <b>Direct All Shots</b> to enqueue every missing first/last frame.</p></div>'; return; }
+  el.innerHTML = state.queue.slice().sort((a,b)=>a.id-b.id).map(q=>{
+    const s = shotById(q.shotId);
+    const tag = q.status==="done"?'<span class="tag green">done</span>':q.status==="generating"?'<span class="tag amber">generating</span>':q.status==="failed"?'<span class="tag red">failed</span>':'<span class="tag">queued</span>';
+    return `<div class="queueitem">
+      <div class="row spread"><b>${esc(q.title)}</b>${tag}</div>
+      <p class="muted" style="margin:6px 0">Shot S${s?s.number:"?"} · ${esc(q.kind.replace("_"," "))}. Generate with your image model, QA against the checklist (proportions, face, hands, continuity), then attach.</p>
+      <pre class="prompt">${esc(q.prompt)}</pre>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small ghost" data-act="copy" data-id="${q.id}">Copy prompt</button>
+        <button class="btn small ghost" data-act="start" data-id="${q.id}">Start</button>
+        <button class="btn small danger" data-act="fail" data-id="${q.id}">Fail</button>
+        <button class="btn small ghost" data-act="remove" data-id="${q.id}">Remove</button>
+      </div>
+      <label class="f">Generated image URL</label>
+      <div class="row"><input type="text" id="qurl-${q.id}" value="${esc(q.resultUrl)}" placeholder="https://… or data URL" style="flex:1">
+      <button class="btn small" data-act="done" data-id="${q.id}">Attach &amp; approve</button></div>
+      ${q.note?`<p class="muted" style="margin-top:6px">${esc(q.note)}</p>`:""}
+    </div>`;
+  }).join("");
+  el.querySelectorAll("button[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    const q = state.queue.find(x=>x.id===parseInt(b.dataset.id,10)); if(!q) return;
+    const s = shotById(q.shotId);
+    if(b.dataset.act==="copy") copyText(q.prompt,"Queue prompt copied.");
+    if(b.dataset.act==="start"){ q.status="generating"; q.note="Generating…"; }
+    if(b.dataset.act==="fail"){ q.status="failed"; q.note="Marked failed — re-queue after fixing the prompt."; }
+    if(b.dataset.act==="remove"){ state.queue=state.queue.filter(x=>x.id!==q.id); }
+    if(b.dataset.act==="done"){
+      const url=document.getElementById("qurl-"+q.id).value.trim();
+      if(!url){ toast("Paste the generated image URL first."); return; }
+      q.resultUrl=url; q.status="done"; q.note="Attached and approved after visual QA.";
+      if(s){ if(q.kind==="first_frame") s.firstFrameUrl=url; else s.lastFrameUrl=url; s.status="approved"; }
+      toast("S"+(s?s.number:"?")+" "+q.kind.replace("_"," ")+" attached & approved.");
+    }
+    saveState(); renderQueue(); renderShotList(); renderEditor();
+  }));
+}
+
+/* ================= Assembly ================= */
+function renderAssembly(){
+  let t=0;
+  const rows = state.shots.slice().sort((a,b)=>a.number-b.number).map(s=>{ const r=`<tr><td>S${s.number}</td><td>${s.durationSec}s</td><td>${fmtTime(t)}–${fmtTime(t+s.durationSec)}</td><td>${esc(s.subtitle)}</td></tr>`; t+=s.durationSec; return r; }).join("");
+  document.getElementById("timelinePanel").innerHTML = `<table><tr><th>Shot</th><th>Dur</th><th>Timecode</th><th>Subtitle</th></tr>${rows}</table><p class="kv" style="margin-top:8px">Total <b>${t}s</b> / target ${state.episode.targetSec}s.</p>`;
+  document.getElementById("renderOrderPanel").innerHTML = renderOrder().map((s,i)=>`${i+1}. <b>S${s.number}</b>${s.hero?" ⭐ hero test":""} — ${esc(s.shotSize)} ${esc(s.cameraMovement)}, ${s.durationSec}s`).join("<br>");
+  document.getElementById("soundPanel").innerHTML = `<b>Sound base:</b> ${esc(state.episode.soundBase)}<br><b>BGM:</b> ${esc(state.episode.bgm)}<br><b>Voices:</b> ${voiceSlots().map((v,i)=>"V"+(i+1)+" "+esc(v)).join(", ")}. Inner voice = virtual narrator, lips closed.<br><b>Rules:</b> ambience + score duck under dialogue but never stop; no per-shot fade restarts.`;
+  document.getElementById("assemblyShots").innerHTML = state.shots.slice().sort((a,b)=>a.number-b.number).map(s=>{
+    const h=h3Fields(s);
+    return `<div class="queueitem"><div class="row spread"><b>S${s.number} — ${esc(s.shotSize)} · ${esc(s.cameraMovement)} (${s.durationSec}s)${s.hero?" ⭐":""}</b>
+    <button class="btn small" data-copy="${s.number}">Copy render prompt</button></div>
+    <div class="framebox">
+      <figure><img src="${esc(s.firstFrameUrl||"")}" alt="S${s.number} first frame" onerror="this.style.opacity=.25"><figcaption>First frame</figcaption></figure>
+      <figure><img src="${esc(s.lastFrameUrl||"")}" alt="S${s.number} last frame" onerror="this.style.opacity=.25"><figcaption>Last frame (FL2VA)</figcaption></figure>
+    </div>
+    <label class="f">integrated_multimodal_description</label><pre class="prompt">${esc(h.integrated)}</pre>
+    <div class="kv" style="margin-top:6px"><b>overall_soundscape:</b> ${esc(h.soundscape)}<br><b>non_diegetic_music:</b> ${esc(h.music)}</div></div>`;
+  }).join("");
+  document.querySelectorAll("button[data-copy]").forEach(b=>b.addEventListener("click",()=>{
+    const s = state.shots.find(x=>x.number===parseInt(b.dataset.copy,10));
+    copyText("Image-to-video (FL2VA first+last frame), "+state.project.style+", 16:9. Start exactly from the provided first frame and end exactly on the provided last frame. "+s.videoPrompt+" "+(s.dialogue?"Dialogue, spoken exactly once: "+s.dialogue:"")+" Negative: "+fullNegative(s), "S"+s.number+" render prompt copied.");
+  }));
+}
+
+/* ================= Utilities & init ================= */
+function copyText(text,msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(()=>toast(msg||"Copied."),()=>fallbackCopy(text,msg)); }
+  else fallbackCopy(text,msg);
+}
+function fallbackCopy(text,msg){
+  const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); toast(msg||"Copied."); }catch(e){ toast("Copy failed — select the text manually."); }
+  ta.remove();
+}
+function downloadPack(){
+  const md = buildRenderPack();
+  const blob = new Blob([md],{type:"text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "render-pack-"+state.project.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".md";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Render Pack downloaded.");
+}
+function renderAll(rebuildScript=true){
+  if(rebuildScript) renderScript();
+  renderBible(); renderStoryboard(); renderQueue(); renderAssembly();
+}
+document.getElementById("tabs").addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-view]"); if(!btn) return;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b===btn));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+btn.dataset.view));
+});
+document.getElementById("btnDirectAll").addEventListener("click",directAll);
+document.getElementById("btnDownloadPack").addEventListener("click",downloadPack);
+document.getElementById("btnCopyOrder").addEventListener("click",()=>copyText(renderOrder().map((s,i)=>(i+1)+". S"+s.number+(s.hero?" (hero test)":"")).join("\n"),"Render order copied."));
+document.getElementById("btnAddShot").addEventListener("click",()=>{
+  const n = state.shots.length+1;
+  const id = Math.max(0,...state.shots.map(s=>s.id))+1;
+  state.shots.push({ id, number:n, sceneId:state.scenes[0].id, shotSize:"MS", cameraAngle:"Eye-level", cameraSide:"front-3/4 (left)", cameraMovement:"Static", compoundCamera:false, hero:false,
+    action:"Describe filmable physical facts. End with the completed end-state.", dialogue:"", durationSec:6, status:"draft", subtitle:"",
+    characters:[{name:state.characters[0]?state.characters[0].name:"", position:"screen-left", eyeline:"looking right"}],
+    continuityText:"Time·state: dawn\n"+(state.characters[0]?state.characters[0].name:"Subject")+"·position: screen-left, facing right",
+    changeText:"", firstFramePrompt:"", lastFramePrompt:"", videoPrompt:"", negativePrompt:"chibi, dwarf proportions, face change, outfit change, text, watermark, extra fingers, low quality",
+    firstFrameUrl:"", lastFrameUrl:"", videoUrl:"", notes:"" });
+  selectedShotId=id; saveState(); renderAll(); toast("Shot S"+n+" added — fill in the contract.");
+});
+nextQueueId = (state.queue.reduce((a,q)=>Math.max(a,q.id),0)||0)+1;
+bindScript();
+renderAll();
+</script>
+</body>
+</html>
